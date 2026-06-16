@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+  <title>For Dea Ex Delta <3</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;700;900&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+    html { color-scheme: light only; }
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: #1a1a2e !important;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      overflow: hidden; color: #fff !important;
+    }
+
+    #particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+    #page1 {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 48px; padding: 20px;
+      animation: fadeIn 0.8s ease;
+    }
+    .title-wrap { text-align: center; }
+    .title-wrap h1 {
+      font-size: clamp(2.5rem, 9vw, 5.5rem);
+      font-weight: 900; letter-spacing: 0.04em; line-height: 1.1;
+      background: linear-gradient(135deg, #ff4e4e 0%, #ff9a00 50%, #4e9fff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 30px rgba(255,100,50,0.5));
+    }
+    .title-wrap p {
+      margin-top: 14px; font-size: clamp(1rem, 3vw, 1.3rem);
+      color: #888; letter-spacing: 0.06em;
+    }
+    .choices { display: flex; gap: 48px; flex-wrap: wrap; justify-content: center; }
+    .btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+    .btn-round {
+      width: clamp(120px, 22vw, 170px); height: clamp(120px, 22vw, 170px);
+      border-radius: 50%; border: none; cursor: pointer;
+      position: relative; transition: transform 0.12s, filter 0.12s;
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(2rem, 6vw, 3rem); outline: none;
+      border: 6px solid #fff;
+      background-clip: padding-box;
+    }
+    .btn-shine {
+      position: absolute; width: 35%; height: 18%;
+      top: 12%; left: 18%;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.5), transparent);
+      border-radius: 50%; pointer-events: none;
+    }
+    .btn-red-3d {
+      background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 60%, #7b1a11);
+      box-shadow: 0 8px 0 #7b1a11, 0 12px 20px rgba(192,57,43,0.6),
+        inset 0 4px 8px rgba(255,180,180,0.3), inset 0 -4px 8px rgba(0,0,0,0.3);
+    }
+    .btn-red-3d:hover { transform: translateY(-4px); filter: brightness(1.1);
+      box-shadow: 0 12px 0 #7b1a11, 0 18px 28px rgba(192,57,43,0.7),
+        inset 0 4px 8px rgba(255,180,180,0.3), inset 0 -4px 8px rgba(0,0,0,0.3); }
+    .btn-red-3d:active { transform: translateY(6px);
+      box-shadow: 0 2px 0 #7b1a11, 0 4px 10px rgba(192,57,43,0.5),
+        inset 0 4px 8px rgba(0,0,0,0.4); }
+    .btn-blue-3d {
+      background: radial-gradient(circle at 35% 30%, #5b9fff, #1a5fa8 60%, #0d2e5a);
+      box-shadow: 0 8px 0 #0d2e5a, 0 12px 20px rgba(26,95,168,0.6),
+        inset 0 4px 8px rgba(150,200,255,0.3), inset 0 -4px 8px rgba(0,0,0,0.3);
+    }
+    .btn-blue-3d:hover { transform: translateY(-4px); filter: brightness(1.1);
+      box-shadow: 0 12px 0 #0d2e5a, 0 18px 28px rgba(26,95,168,0.7),
+        inset 0 4px 8px rgba(150,200,255,0.3), inset 0 -4px 8px rgba(0,0,0,0.3); }
+    .btn-blue-3d:active { transform: translateY(6px);
+      box-shadow: 0 2px 0 #0d2e5a, 0 4px 10px rgba(26,95,168,0.5),
+        inset 0 4px 8px rgba(0,0,0,0.4); }
+    .btn-label { font-size: clamp(1rem, 3vw, 1.4rem); font-weight: 700; color: #ddd; }
+    .hint { font-size: 0.85rem; color: #555; animation: blink 2s ease infinite; }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.2} }
+
+    #captcha-overlay {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.75);
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    #captcha-overlay.active { display: flex; }
+
+    .recaptcha-widget {
+      background: #f9f9f9 !important; border: 1px solid #d3d3d3;
+      border-radius: 3px; width: min(300px, 90vw);
+      padding: 16px 14px; display: flex; align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      font-family: Arial, sans-serif;
+      animation: popIn 0.3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .recaptcha-left { display: flex; align-items: center; gap: 14px; }
+    .rc-checkbox {
+      width: 28px; height: 28px; border: 2px solid #c1c1c1;
+      border-radius: 3px; background: #fff !important; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: border-color 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .rc-checkbox:hover { border-color: #4285f4; }
+    .rc-checkbox.loading { border-color: #4285f4; }
+    .rc-checkbox.checked { border-color: #4285f4; background: #fff !important; }
+    .rc-checkbox .spinner {
+      display: none; width: 20px; height: 20px;
+      border: 3px solid #e0e0e0; border-top-color: #4285f4;
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    .rc-checkbox.loading .spinner { display: block; }
+    .rc-checkbox .checkmark { display: none; }
+    .rc-checkbox.checked .checkmark { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .rc-label { font-size: 14px; color: #333 !important; user-select: none; cursor: pointer; }
+    .recaptcha-right { text-align: center; flex-shrink: 0; }
+    .rc-logo { width: 38px; height: 38px; margin-bottom: 2px; display: block; margin: 0 auto 2px; }
+    .rc-brand { font-size: 10px; color: #9e9e9e !important; font-family: Arial, sans-serif; font-weight: bold; letter-spacing: 0.5px; }
+    .rc-links { font-size: 9px; color: #9e9e9e !important; margin-top: 1px; }
+    .rc-links a { color: #9e9e9e !important; text-decoration: none; }
+
+    .captcha-box {
+      display: none;
+      background: #f9f9f9 !important; color: #333 !important;
+      border-radius: 4px; overflow: hidden;
+      width: min(460px, 95vw);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      font-family: Arial, sans-serif;
+      animation: popIn 0.3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .captcha-box.active { display: block; }
+
+    .captcha-header {
+      background: #4a90d9 !important; color: #fff !important;
+      padding: 12px 16px; font-size: 13px; font-weight: bold;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .captcha-header-left { display: flex; align-items: center; gap: 8px; }
+    .captcha-header svg { width: 20px; height: 20px; }
+    .captcha-refresh {
+      background: none; border: none; cursor: pointer; color: #fff !important;
+      padding: 4px; opacity: 0.8;
+    }
+    .captcha-refresh:hover { opacity: 1; }
+
+    .captcha-instruction {
+      padding: 12px 16px 10px; font-size: 13px;
+      color: #444 !important; border-bottom: 1px solid #ddd; line-height: 1.5;
+    }
+    .captcha-instruction strong { color: #222 !important; }
+
+    .captcha-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 3px; padding: 3px; background: #ccc !important;
+    }
+    .captcha-cell {
+      position: relative; aspect-ratio: 1; cursor: pointer;
+      overflow: hidden; background: #eee !important;
+    }
+    .captcha-cell img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      pointer-events: none; transition: filter 0.15s;
+    }
+    .captcha-cell.selected img { filter: brightness(0.65) saturate(0.4); }
+    .captcha-cell .check-overlay {
+      position: absolute; inset: 0; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(66,133,244,0.3) !important;
+    }
+    .captcha-cell.selected .check-overlay { display: flex; }
+    .check-overlay svg { width: 38%; height: 38%; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
+    .captcha-cell .cell-border {
+      position: absolute; inset: 0; border: 3px solid transparent; pointer-events: none;
+    }
+    .captcha-cell.selected .cell-border { border-color: #4285f4; }
+
+    .captcha-footer {
+      padding: 10px 14px; display: flex;
+      align-items: center; justify-content: space-between;
+      background: #f0f0f0 !important; border-top: 1px solid #ddd;
+    }
+    .captcha-logo-small { font-size: 9px; color: #aaa !important; line-height: 1.6; }
+    .captcha-logo-small span { font-weight: bold; color: #4a90d9 !important; font-size: 11px; display: block; }
+    .footer-right { display: flex; align-items: center; gap: 8px; }
+    .captcha-error-inline {
+      display: none; color: #d93025 !important; font-size: 11px;
+    }
+    .captcha-error-inline.show { display: block; animation: shake 0.3s ease; }
+    .captcha-verify {
+      background: #4a90d9 !important; color: #fff !important; border: none; border-radius: 4px;
+      padding: 9px 20px; font-size: 13px; cursor: pointer; font-weight: bold;
+    }
+    .captcha-verify:hover { background: #357abd !important; }
+
+    @keyframes popIn { from{transform:scale(0.7);opacity:0} to{transform:scale(1);opacity:1} }
+    @keyframes shake { 0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)} }
+
+    #page2 {
+      display: none; position: fixed; inset: 0; z-index: 10;
+      background: #000; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    #page2.active { display: flex; }
+    #video-container { position: relative; width: 100%; max-width: 900px; background: #000; }
+    #prank-video { width: 100%; display: block; background: #000; }
+
+    #bsod {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: #0078D7 !important;
+      flex-direction: column; align-items: flex-start; justify-content: center;
+      padding: clamp(24px, 6vw, 80px) clamp(24px, 8vw, 120px);
+      font-family: 'Segoe UI', 'Courier New', monospace;
+      color: #fff !important; cursor: none;
+      overflow: hidden;
+    }
+    #bsod.active { display: flex; }
+    .bsod-face { font-size: clamp(4rem, 15vw, 9rem); margin-bottom: 24px; font-weight: 100; color: #fff !important; }
+    .bsod-title {
+      font-size: clamp(1.1rem, 3vw, 1.8rem); font-weight: 400;
+      margin-bottom: 20px; line-height: 1.55; max-width: 680px; color: #fff !important;
+    }
+    .bsod-body {
+      font-size: clamp(0.8rem, 1.8vw, 1rem); line-height: 2;
+      max-width: 620px; color: rgba(255,255,255,0.9) !important; margin-bottom: 24px;
+    }
+    .bsod-qr {
+      width: clamp(64px, 11vw, 120px); height: clamp(64px, 11vw, 120px);
+      background: #fff !important; padding: 5px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px; flex-shrink: 0;
+    }
+    .bsod-qr canvas { display: block; width: 100%; height: 100%; }
+    .bsod-progress-wrap {
+      display: flex; align-items: center; gap: 14px;
+      font-size: clamp(0.8rem, 1.8vw, 1rem); color: #fff !important;
+    }
+    .bsod-bar {
+      width: clamp(140px, 22vw, 240px); height: 6px;
+      background: rgba(255,255,255,0.25) !important; border-radius: 3px; overflow: hidden;
+    }
+    .bsod-bar-fill { height: 100%; width: 0%; background: #fff !important; border-radius: 3px; transition: width 0.25s linear; }
+    .stop-code {
+      position: absolute; bottom: clamp(20px, 4vh, 50px); right: clamp(20px, 5vw, 80px);
+      font-size: clamp(0.6rem, 1.3vw, 0.85rem);
+      color: rgba(255,255,255,0.4) !important; text-align: right; line-height: 1.7;
+    }
+
+    @keyframes fadeIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div id="page1">
+  <div class="title-wrap">
+    <h1>เลือกสิ</h1>
+    <p>คุณคือใคร?</p>
+  </div>
+  <div class="choices">
+    <div class="btn-wrap">
+      <button class="btn-round btn-red-3d" onclick="openCaptcha()">
+        <span class="btn-shine"></span>
+      </button>
+      <span class="btn-label">🦌 กวาง</span>
+    </div>
+    <div class="btn-wrap">
+      <button class="btn-round btn-blue-3d" onclick="openCaptcha()">
+        <span class="btn-shine"></span>
+      </button>
+      <span class="btn-label">🤖 หุ่นยนต์แฟนสาว</span>
+    </div>
+  </div>
+  <p class="hint">↑ กดเลือกเลย!</p>
+</div>
+
+<div id="captcha-overlay">
+
+  <div class="recaptcha-widget" id="rc-step1">
+    <div class="recaptcha-left">
+      <div class="rc-checkbox" id="rc-check" onclick="tickCheckbox()">
+        <div class="spinner"></div>
+        <svg class="checkmark" viewBox="0 0 24 24" width="20" height="20">
+          <path d="M4 12l5 5L20 7" stroke="#4285f4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </div>
+      <span class="rc-label" onclick="tickCheckbox()">I'm not a robot</span>
+    </div>
+    <div class="recaptcha-right">
+      <svg class="rc-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="30" fill="#f4f4f4"/>
+        <path d="M32 6 A26 26 0 0 1 58 32" stroke="#4285f4" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M58 32 A26 26 0 0 1 32 58" stroke="#34a853" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M32 58 A26 26 0 0 1 6 32" stroke="#fbbc05" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M6 32 A26 26 0 0 1 32 6" stroke="#ea4335" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <polygon points="32,2 26,12 38,12" fill="#4285f4"/>
+      </svg>
+      <div class="rc-brand">reCAPTCHA</div>
+      <div class="rc-links"><a href="#">Privacy</a> - <a href="#">Terms</a></div>
+    </div>
+  </div>
+
+  <div class="captcha-box" id="rc-step2">
+    <div class="captcha-header">
+      <div class="captcha-header-left">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2"/>
+          <path d="M8 12l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>เลือกรูปภาพ</span>
+      </div>
+      <button class="captcha-refresh" title="รีเฟรช">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+          <path d="M1 4v6h6M23 20v-6h-6"/>
+          <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10M23 14l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+        </svg>
+      </button>
+    </div>
+    <div class="captcha-instruction">
+      เลือกรูปภาพทั้งหมดที่มี <strong>กวาง</strong><br/>
+      <span style="font-size:11px;color:#888;">คลิกที่รูปทั้งหมดที่ตรงกับคำอธิบาย แล้วกด <strong>ยืนยัน</strong></span>
+    </div>
+    <div class="captcha-grid" id="captcha-grid"></div>
+    <div class="captcha-footer">
+      <div class="captcha-logo-small">
+        <span>reCAPTCHA</span>
+        Privacy · Terms
+      </div>
+      <div class="footer-right">
+        <span class="captcha-error-inline" id="captcha-error">กรุณาเลือกให้ครบ</span>
+        <button class="captcha-verify" onclick="verifyCaptcha()">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="page2">
+  <div id="video-container">
+    <video id="prank-video" preload="auto" playsinline>
+      <source src="video1.mp4" type="video/mp4" />
+    </video>
+  </div>
+</div>
+
+<div id="bsod">
+  <div class="bsod-face">:(</div>
+  <div class="bsod-title">
+    Your PC ran into a problem and needs to restart.<br/>
+    We're just collecting some error info, and then we'll restart for you.
+  </div>
+  <div class="bsod-body">
+    <strong>GWANG_ROBOT_GIRLFRIEND_NOT_FOUND</strong><br/>
+    What failed: 0x000000EF (0x00000000, 0xFFFFF800, 0x00000000, 0x00000000)<br/>
+    If you'd like to know more, you can search online later for this error:
+  </div>
+  <div class="bsod-qr">
+    <canvas id="qr-canvas"></canvas>
+  </div>
+  <div class="bsod-progress-wrap">
+    <span id="bsod-pct">0%</span> complete
+    <div class="bsod-bar"><div class="bsod-bar-fill" id="bsod-fill"></div></div>
+  </div>
+  <div class="stop-code">
+    Stop code: GWANG_ROBOT_GIRLFRIEND_NOT_FOUND<br/>
+    Version: 10.0.19045.3693
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+const pcols = ['#e74c3c','#c0392b','#2980b9','#1a5fa8','#f39c12','#8e44ad'];
+let pts = [];
+function resizeCanvas(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+function spawnPt(){
+  return { x:Math.random()*canvas.width, y:canvas.height+20,
+    r:Math.random()*5+2, speed:Math.random()*0.7+0.25,
+    color:pcols[Math.floor(Math.random()*pcols.length)], op:Math.random()*0.15+0.04 };
+}
+for(let i=0;i<40;i++){ const p=spawnPt(); p.y=Math.random()*canvas.height; pts.push(p); }
+(function animPts(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pts.forEach((p,i)=>{
+    p.y-=p.speed; if(p.y<-20) pts[i]=spawnPt();
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color; ctx.globalAlpha=p.op; ctx.fill();
+  }); ctx.globalAlpha=1; requestAnimationFrame(animPts);
+})();
+
+function openCaptcha() {
+  document.getElementById('captcha-overlay').classList.add('active');
+  document.getElementById('rc-step1').style.display = 'flex';
+  document.getElementById('rc-step2').classList.remove('active');
+  selected.clear();
+}
+
+function tickCheckbox() {
+  const box = document.getElementById('rc-check');
+  if(box.classList.contains('loading') || box.classList.contains('checked')) return;
+  box.classList.add('loading');
+  setTimeout(() => {
+    box.classList.remove('loading');
+    box.classList.add('checked');
+    setTimeout(() => {
+      document.getElementById('rc-step1').style.display = 'none';
+      buildGrid();
+      document.getElementById('rc-step2').classList.add('active');
+    }, 400);
+  }, 1200);
+}
+
+const TOTAL = 9;
+let selected = new Set();
+
+function buildGrid() {
+  const grid = document.getElementById('captcha-grid');
+  grid.innerHTML = '';
+  selected.clear();
+  document.getElementById('captcha-error').classList.remove('show');
+  for(let i=1; i<=TOTAL; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'captcha-cell';
+    const img = document.createElement('img');
+    img.src = `pic${i}.png`;
+    img.alt = `รูปที่ ${i}`;
+    img.loading = 'lazy';
+    const overlay = document.createElement('div');
+    overlay.className = 'check-overlay';
+    overlay.innerHTML = `<svg viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="11" fill="#4285f4"/>
+      <path d="M6 12l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+    const border = document.createElement('div');
+    border.className = 'cell-border';
+    cell.appendChild(img); cell.appendChild(overlay); cell.appendChild(border);
+    cell.addEventListener('click', () => {
+      if(selected.has(i)){ selected.delete(i); cell.classList.remove('selected'); }
+      else { selected.add(i); cell.classList.add('selected'); }
+      document.getElementById('captcha-error').classList.remove('show');
+    });
+    grid.appendChild(cell);
+  }
+}
+
+function verifyCaptcha() {
+  if(selected.size === TOTAL) {
+    document.getElementById('captcha-overlay').classList.remove('active');
+    startVideo();
+  } else {
+    const err = document.getElementById('captcha-error');
+    err.classList.remove('show');
+    void err.offsetWidth;
+    err.classList.add('show');
+  }
+}
+
+function startVideo() {
+  const p1 = document.getElementById('page1');
+  const p2 = document.getElementById('page2');
+  const video = document.getElementById('prank-video');
+  p1.style.transition = 'opacity 0.35s'; p1.style.opacity = '0';
+  setTimeout(() => {
+    p1.style.display = 'none';
+    p2.classList.add('active');
+    video.play();
+    video.addEventListener('ended', showBSOD, { once: true });
+  }, 350);
+}
+
+function showBSOD() {
+  document.getElementById('page2').style.display = 'none';
+  const bsod = document.getElementById('bsod');
+  bsod.classList.add('active');
+  drawFakeQR();
+  playBSODSound();
+
+  let pct = 0;
+  const fill = document.getElementById('bsod-fill');
+  const label = document.getElementById('bsod-pct');
+  const iv = setInterval(() => {
+    const step = pct < 30 ? 1 : pct < 70 ? 0.7 : pct < 90 ? 0.4 : 0.2;
+    pct = Math.min(pct + step, 100);
+    fill.style.width = pct + '%';
+    label.textContent = Math.floor(pct) + '%';
+    if(pct >= 100) {
+      clearInterval(iv);
+      label.textContent = '100%';
+      setTimeout(() => {
+        window.location.href = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+      }, 600);
+    }
+  }, 60);
+}
+
+window.addEventListener('resize', () => {
+  if(document.getElementById('bsod').classList.contains('active')) drawFakeQR();
+});
+
+function drawFakeQR() {
+  const c = document.getElementById('qr-canvas');
+  const box = c.parentElement;
+  const rect = box.getBoundingClientRect();
+  const cssSize = Math.max(Math.floor(rect.width), 40);
+  const dpr = window.devicePixelRatio || 1;
+
+  c.style.width = (cssSize-5) + 'px';
+  c.style.height = (cssSize-5) + 'px';
+  c.width = cssSize * dpr;
+  c.height = cssSize * dpr;
+
+  const x = c.getContext('2d');
+  x.scale(dpr, dpr);
+
+  const size = cssSize;
+  const modules = 25;
+  const cell = size / modules;
+
+  x.fillStyle = '#fff'; x.fillRect(0,0,size,size);
+
+  function finder(mx,my){
+    x.fillStyle='#000'; x.fillRect(mx*cell,my*cell,7*cell,7*cell);
+    x.fillStyle='#fff'; x.fillRect((mx+1)*cell,(my+1)*cell,5*cell,5*cell);
+    x.fillStyle='#000'; x.fillRect((mx+2)*cell,(my+2)*cell,3*cell,3*cell);
+  }
+  finder(0,0); finder(modules-7,0); finder(0,modules-7);
+
+  for(let r=0;r<modules;r++) for(let cc=0;cc<modules;cc++){
+    if((r<8&&cc<8)||(r<8&&cc>=modules-8)||(r>=modules-8&&cc<8)) continue;
+    if(Math.random()>0.52){ x.fillStyle='#000'; x.fillRect(cc*cell,r*cell,cell,cell); }
+  }
+}
+
+function playBSODSound(){
+  try {
+    const ac = new (window.AudioContext||window.webkitAudioContext)();
+    [164.81,207.65,246.94].forEach(f=>{
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.connect(g); g.connect(ac.destination);
+      o.frequency.value=f; o.type='sine';
+      g.gain.setValueAtTime(0.16,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+1.6);
+      o.start(ac.currentTime); o.stop(ac.currentTime+1.6);
+    });
+  } catch(e){}
+}
+</script>
+</body>
+</html>
